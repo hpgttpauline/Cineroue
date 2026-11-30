@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ma CineRoue 🍿</title>
+  <link rel="icon" type="image/png" href="cine-roue-logo.png">
+  <style>
+    :root {
+      --bg-color: #16161a;
+      --text-color: #fffffe;
+      --primary-color: #fec7d7;
+      --primary-hover: #fbb1c5;
+      --card-bg: #242629;
+      --border-color: #383a40;
+      --accent-btn: #2cb67d;
+      --accent-hover: #259d6c;
+      --delete-btn: #e53170;
+      --muted-color: #72757e;
+      --highlight-border: #FD3DB5;
+      --highlight-bg: #381a2e;
+      --wheel-arrow: #e53170;
+    }
+
+    body.theme-default {
+      --bg-color: #16161a;
+      --text-color: #fffffe;
+      --primary-color: #fec7d7;
+      --primary-hover: #fbb1c5;
+      --card-bg: #242629;
+      --border-color: #383a40;
+      --accent-btn: #2cb67d;
+      --accent-hover: #259d6c;
+      --delete-btn: #e53170;
+      --muted-color: #72757e;
+      --highlight-border: #FD3DB5;
+      --highlight-bg: #381a2e;
+      --wheel-arrow: #e53170;
+    }
+
+    body.theme-peach {
+      --bg-color: #1c181a;
+      --text-color: #fcf6f2;
+      --primary-color: #fed0bb;
+      --primary-hover: #fbc0a3;
+      --card-bg: #272225;
+      --border-color: #3e353a;
+      --accent-btn: #81c784;
+      --accent-hover: #66bb6a;
+      --delete-btn: #e57373;
+      --muted-color: #9e9397;
+      --highlight-border: #fed0bb;
+      --highlight-bg: #3d2b2c;
+      --wheel-arrow: #c9756b;
+    }
+
+    body.theme-sky {
+      --bg-color: #171b1f;
+      --text-color: #f0f4f8;
+      --primary-color: #b3e5fc;
+      --primary-hover: #81d4fa;
+      --card-bg: #222830;
+      --border-color: #35414f;
+      --accent-btn: #ce93d8;
+      --accent-hover: #ba68c8;
+      --delete-btn: #ef9a9a;
+      --muted-color: #8a9ba8;
+      --highlight-border: #b3e5fc;
+      --highlight-bg: #243542;
+      --wheel-arrow: #5b8c9d;
+    }
+
+    body.theme-sage {
+      --bg-color: #181c1a;
+      --text-color: #f4f6f4;
+      --primary-color: #c8e6c9;
+      --primary-hover: #a5d6a7;
+      --card-bg: #222926;
+      --border-color: #38423d;
+      --accent-btn: #ffccbc;
+      --accent-hover: #ffab91;
+      --delete-btn: #ef5350;
+      --muted-color: #929e98;
+      --highlight-border: #c8e6c9;
+      --highlight-bg: #283831;
+      --wheel-arrow: #7b8f76;
+    }
+
+    body.theme-lilac {
+      --bg-color: #1b181e;
+      --text-color: #f7f2f8;
+      --primary-color: #e1bee7;
+      --primary-hover: #ce93d8;
+      --card-bg: #27222c;
+      --border-color: #3d3444;
+      --accent-btn: #a2d2ff;
+      --accent-hover: #8ecae6;
+      --delete-btn: #ffb7b2;
+      --muted-color: #9a90a0;
+      --highlight-border: #e1bee7;
+      --highlight-bg: #392e42;
+      --wheel-arrow: #a47dab;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    h1 { color: var(--primary-color); margin-bottom: 10px; }
+
+    .top-left-controls {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 50;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .top-search-input {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg);
+      color: var(--text-color);
+      font-size: 0.9rem;
+      width: 180px;
+      transition: width 0.3s;
+    }
+    .top-search-input:focus {
+      width: 240px;
+      outline: none;
+      border-color: var(--primary-color);
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      background: var(--card-bg);
+      border: 2px solid var(--border-color);
+      color: var(--text-color);
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary-color);
+      border-color: var(--primary-color);
+      color: var(--bg-color);
+    }
+
+    .tab-content {
+      display: none;
+      width: 100%;
+      max-width: 1100px;
+    }
+    .tab-content.active {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      justify-content: center;
+    }
+
+    .list-section {
+      flex: 1.2;
+      min-width: 320px;
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      border: 1px solid var(--border-color);
+    }
+    .wheel-section {
+      flex: 1;
+      min-width: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      border: 1px solid var(--border-color);
+    }
+    
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .list-header h2, .wheel-section h2 {
+      color: var(--primary-color);
+      margin: 0;
+    }
+    
+    .input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    input[type="text"], select, textarea {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      color: var(--text-color);
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--muted-color);
+      opacity: 1;
+    }
+    select.is-placeholder {
+      color: var(--muted-color);
+    }
+    select option {
+      color: var(--text-color);
+      background: var(--bg-color);
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      padding-right: 30px;
+      background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10"><path fill="%23fffffe" d="M0 3l5 5 5-5z"/></svg>');
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+    input[type="text"] { flex: 2; min-width: 140px; }
+    select { flex: 1; min-width: 120px; }
+
+    button.add-btn {
+      padding: 10px 15px;
+      background: var(--accent-btn);
+      border: none;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+    button.add-btn:hover { background: var(--accent-hover); }
+
+    button.icon-btn {
+      padding: 10px;
+      background: var(--border-color);
+      border: none;
+      color: var(--primary-color);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+    button.icon-btn:hover { opacity: 0.85; }
+
+    .edit-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.85rem;
+      opacity: 0.4;
+      transition: opacity 0.2s;
+      padding: 2px 4px;
+    }
+    .edit-btn:hover {
+      opacity: 1;
+    }
+
+    ul { list-style: none; padding: 0; margin: 0; }
+    li.film-row {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-color);
+      margin-bottom: 8px;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+      padding: 10px;
+      cursor: grab;
+    }
+    li.film-row:active { cursor: grabbing; }
+
+    .film-row-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+    
+    @keyframes bounceSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    li.film-row.highlighted, .genre-card.highlighted, .saga-card.highlighted {
+      border-color: var(--highlight-border);
+      background: var(--highlight-bg);
+      box-shadow: 0 0 12px rgba(253, 61, 181, 0.4);
+      animation: bounceSlow 1.8s infinite ease-in-out;
+    }
+    
+    li.film-row.checked span.film-name {
+      text-decoration: line-through;
+      color: var(--muted-color);
+    }
+    .delete-btn {
+      background: var(--delete-btn);
+      border: none;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .wheel-container { position: relative; margin-bottom: 30px; }
+    .arrow {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 25px solid var(--wheel-arrow);
+      z-index: 10;
+    }
+    .spin-btn {
+      padding: 12px 30px;
+      font-size: 1.1rem;
+      background: var(--primary-color);
+      border: none;
+      color: var(--bg-color);
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+    .spin-btn:hover { background: var(--primary-hover); }
+    .spin-btn:disabled { background: var(--border-color); color: var(--muted-color); cursor: not-allowed; }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal {
+      background: var(--card-bg);
+      padding: 25px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 480px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      border: 1px solid var(--border-color);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .modal-header h3 { margin: 0; color: var(--primary-color); }
+    .close-modal {
+      background: none;
+      border: none;
+      color: var(--text-color);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .genre-list-manage {
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 15px;
+      margin-bottom: 15px;
+    }
+    .genre-item-manage {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .genre-item-manage input[type="text"] { flex: 1; }
+    .save-modal-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent-btn);
+      border: none;
+      color: white;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .save-modal-btn:hover { background: var(--accent-hover); }
+
+    .settings-group {
+      margin-bottom: 20px;
+    }
+    .settings-group label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--primary-color);
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .genre-card, .saga-card {
+      background: var(--bg-color);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .genre-card.drag-over {
+      border-color: var(--primary-color);
+      background: rgba(254, 199, 215, 0.05);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 15px;
+      background: var(--card-bg);
+      cursor: pointer;
+    }
+    .card-title { font-weight: bold; color: var(--primary-color); }
+    .badge {
+      font-size: 0.8rem;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: var(--border-color);
+      color: var(--text-color);
+      user-select: none;
+    }
+    .badge.new { background: #b3e5fc; color: #171b1f; font-weight: bold; }
+    .card-body {
+      padding: 12px 15px;
+      border-top: 1px solid var(--border-color);
+    }
+    .add-opus-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tracker-container {
+      width: 100%;
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      border: 1px solid var(--border-color);
+    }
+    .stats-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+    .stat-card {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .stat-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 0.9rem;
+      color: var(--muted-color);
+    }
+    .stat-card .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary-color);
+    }
+    .table-responsive {
+      overflow-x: auto;
+    }
+    .tracker-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+    .tracker-table th, .tracker-table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .tracker-table th {
+      color: var(--primary-color);
+      background: var(--bg-color);
+    }
+    .tracker-table tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .stars {
+      color: #ffca28;
+      letter-spacing: 2px;
+    }
+
+    .drawer-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(3px);
+      z-index: 999;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .drawer-overlay.active {
+      display: block;
+      opacity: 1;
+    }
+    .drawer {
+      position: fixed;
+      bottom: -100%;
+      left: 0;
+      width: 100%;
+      max-height: 85vh;
+      background: var(--card-bg);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      box-shadow: 0 -5px 25px rgba(0,0,0,0.3);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      transition: bottom 0.4s cubic-bezier(0.1, 1, 0.1, 1);
+      padding: 20px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      border-top: 1px solid var(--border-color);
+    }
+    .drawer.active {
+      bottom: 0;
+    }
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+    .btn-drawer-toggle {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 99;
+      background: var(--accent-btn);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 20px;
+      font-weight: bold;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-drawer-toggle:hover {
+      background: var(--accent-hover);
+    }
+  </style>
+</head>
+<body id="body-root" class="theme-default">
+
+  <div class="top-left-controls">
+    <button class="icon-btn" onclick="openSettingsModal()" title="Paramètres">⚙️ Paramètres</button>
+    <input type="text" id="global-search-input" class="top-search-input" placeholder="🔍 Rechercher..." oninput="filterFilmsBySearch()">
+  </div>
+
+  <h1>🎬 Ma CineRoue 🍿</h1>
+
+  <div class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab('films')">🎬 Films</button>
+    <button class="tab-btn" onclick="switchTab('sagas')">📑 Sagas</button>
+    <button class="tab-btn" onclick="switchTab('disney')">🏰 Disney / Animations</button>
+    <button class="tab-btn" onclick="switchTab('tracker')">📊 Suivi & Stats</button>
+  </div>
+
+  <div class="tab-content active" id="tab-films">
+    <div class="list-section">
+      <div class="list-header">
+        <h2>Mes Films</h2>
+        <button class="icon-btn" onclick="openGenreModal()" title="Gérer les genres">📁 Gérer les genres</button>
+      </div>
+      <div class="input-group">
+        <input type="text" id="film-input" placeholder="Titre du film..." onkeydown="handleEnterKey(event, addFilm)">
+        <button class="add-btn" id="add-film-btn" onclick="addFilm()">Ajouter</button>
+        <select id="film-genre-select" onchange="updateSelectColor(this)"></select>
+      </div>
+      <div id="categories-container"></div>
+    </div>
+
+    <div class="wheel-section">
+      <h2>Tirage au sort films</h2>
+      <div style="margin-bottom: 15px; width: 100%; text-align: center;">
+        <label for="wheel-genre-filter" style="font-size: 0.85rem; color: var(--muted-color); display: block; margin-bottom: 5px;">Genre à tirer :</label>
+        <select id="wheel-genre-filter" onchange="drawWheelFilms();" style="width: 80%; max-width: 250px; margin: 0 auto; display: block;"></select>
+      </div>
+      <div class="wheel-container">
+        <div class="arrow"></div>
+        <canvas id="wheel-films" width="300" height="300"></canvas>
+      </div>
+      <button class="spin-btn" id="spin-btn-films" onclick="spinWheelFilms()">Lancer la roue !</button>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-sagas">
+    <div class="list-section">
+      <div class="list-header">
+        <h2>Mes Sagas</h2>
+        <button class="icon-btn" onclick="openGenreModal()" title="Gérer les genres">📁 Gérer les genres</button>
+      </div>
+      <div class="input-group">
+        <input type="text" id="saga-input" placeholder="Titre de la saga..." onkeydown="handleEnterKey(event, addSaga)">
+        <button class="add-btn" onclick="addSaga()">Ajouter</button>
+        <select id="saga-genre-select" onchange="updateSelectColor(this)"></select>
+      </div>
+      <div id="sagas-container"></div>
+    </div>
+
+    <div class="wheel-section">
+      <h2>Tirage au sort sagas</h2>
+      <div style="margin-bottom: 15px; width: 100%; text-align: center;">
+        <label for="wheel-saga-genre-filter" style="font-size: 0.85rem; color: var(--muted-color); display: block; margin-bottom: 5px;">Genre à tirer :</label>
+        <select id="wheel-saga-genre-filter" onchange="drawWheelSagas();" style="width: 80%; max-width: 250px; margin: 0 auto; display: block;"></select>
+      </div>
+      <div class="wheel-container">
+        <div class="arrow"></div>
+        <canvas id="wheel-sagas" width="300" height="300"></canvas>
+      </div>
+      <button class="spin-btn" id="spin-btn-sagas" onclick="spinWheelSagas()">Tirer une Saga !</button>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-disney">
+    <div class="list-section">
+      <div class="list-header">
+        <h2>Mes Disney & Animations</h2>
+      </div>
+      <div class="input-group">
+        <input type="text" id="disney-input" placeholder="Titre du film d'animation..." onkeydown="handleEnterKey(event, addDisney)">
+        <button class="add-btn" onclick="addDisney()">Ajouter</button>
+        <select id="disney-genre-select" onchange="updateSelectColor(this)"></select>
+      </div>
+      <div id="disney-container"></div>
+    </div>
+
+    <div class="wheel-section">
+      <h2>Tirage au sort film d'animation</h2>
+      <div style="margin-bottom: 15px; width: 100%; text-align: center;">
+        <label for="wheel-disney-genre-filter" style="font-size: 0.85rem; color: var(--muted-color); display: block; margin-bottom: 5px;">Catégorie à tirer :</label>
+        <select id="wheel-disney-genre-filter" onchange="drawWheelDisney();" style="width: 80%; max-width: 250px; margin: 0 auto; display: block;"></select>
+      </div>
+      <div class="wheel-container">
+        <div class="arrow"></div>
+        <canvas id="wheel-disney" width="300" height="300"></canvas>
+      </div>
+      <button class="spin-btn" id="spin-btn-disney" onclick="spinWheelDisney()">Tirer un film d'animation !</button>
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-tracker">
+    <div class="tracker-container">
+      <div class="list-header" style="margin-bottom: 20px;">
+        <h2>Tableau de Suivi & Statistiques</h2>
+      </div>
+      
+      <div class="stats-cards">
+        <div class="stat-card">
+          <h3>Films Vus</h3>
+          <div class="stat-value" id="stat-films-vus">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>Films Restants</h3>
+          <div class="stat-value" id="stat-films-restants">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>Sagas Complétées</h3>
+          <div class="stat-value" id="stat-sagas-completes">0</div>
+        </div>
+        <div class="stat-card">
+          <h3>Disney Vus</h3>
+          <div class="stat-value" id="stat-disney-vus">0</div>
+        </div>
+      </div>
+
+      <div class="list-header" style="margin-top: 30px; margin-bottom: 15px;">
+        <h3 style="color: var(--primary-color); margin: 0; font-size: 1.2rem;">Historique des films visionnés</h3>
+      </div>
+      
+      <div class="table-responsive">
+        <table class="tracker-table">
+          <thead>
+            <tr>
+              <th>Film / Élément</th>
+              <th>Catégorie / Genre</th>
+              <th>Note perso</th>
+              <th>Avis / Commentaire</th>
+            </tr>
+          </thead>
+          <tbody id="tracker-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙️ Paramètres & Options</h3>
+        <button class="close-modal" onclick="closeSettingsModal()">✕</button>
+      </div>
+
+      <div class="settings-group">
+        <label for="theme-select">🎨 Ambiance visuelle</label>
+        <select id="theme-select" onchange="changeTheme(this.value)" style="width: 100%;">
+          <option value="default">Rose Cinéma (Original)</option>
+          <option value="peach">Pêche & Vanille</option>
+          <option value="sky">Brume Céleste</option>
+          <option value="sage">Sauge & Lin</option>
+          <option value="lilac">Lilas & Crème</option>
+        </select>
+      </div>
+
+      <div class="settings-group">
+        <label>💾 Sauvegarde et Données</label>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="add-btn" onclick="exportData()" style="flex:1;">Exporter</button>
+          <button class="icon-btn" onclick="document.getElementById('import-file').click()" style="flex:1; background: var(--border-color); color: var(--text-color);">Importer</button>
+          <input type="file" id="import-file" style="display: none;" accept=".json" onchange="importData(event)">
+          <button class="delete-btn" onclick="confirmResetData()" style="flex:1; padding: 10px 15px; font-weight: bold;">Réinitialiser</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="genre-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📁 Gérer les Genres</h3>
+        <button class="close-modal" onclick="closeGenreModal()">✕</button>
+      </div>
+      <div class="input-group">
+        <input type="text" id="new-genre-input" placeholder="Nouveau genre..." onkeydown="handleEnterKey(event, addNewGenre)">
+        <button class="add-btn" onclick="addNewGenre()">Créer</button>
+      </div>
+      <div class="genre-list-manage" id="modal-genre-list"></div>
+      <button class="save-modal-btn" onclick="saveAllGenres()">Enregistrer les modifications</button>
+    </div>
+  </div>
+
+  <!-- Boîte de dialogue unique pour la notation (style de référence) -->
+  <div class="modal-overlay" id="review-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>✨ Film visionné !</h3>
+        <button class="close-modal" onclick="closeReviewModal()">✕</button>
+      </div>
+      <p id="review-film-title" style="font-weight: bold; color: var(--primary-color); margin-top: 0;"></p>
+      
+      <div class="settings-group">
+        <label for="review-rating">Note (1 à 5 étoiles)</label>
+        <select id="review-rating" style="width: 100%;">
+          <option value="∞">❤️ (Coup de cœur !)</option>
+          <option value="5">⭐⭐⭐⭐⭐ (Chef-d'œuvre)</option>
+          <option value="4">⭐⭐⭐⭐ (Très bon)</option>
+          <option value="3" selected>⭐⭐⭐ (Sympa)</option>
+          <option value="2">⭐⭐ (Bof)</option>
+          <option value="1">⭐ (Pas aimé)</option>
+        </select>
+      </div>
+
+      <div class="settings-group">
+        <label for="review-comment">Commentaire rapide (optionnel)</label>
+        <textarea id="review-comment" rows="3" placeholder="Un mot sur le film..." style="width: 100%; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color); padding: 10px;"></textarea>
+      </div>
+
+      <button class="save-modal-btn" onclick="saveFilmReview()">Valider</button>
+    </div>
+  </div>
+
+  <!-- Boîte de dialogue d'édition STRICTEMENT IDENTIQUE visuellement pour Modifier / Supprimer -->
+  <div class="modal-overlay" id="editMovieModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>✏️ Modifier ou supprimer</h3>
+        <button class="close-modal" onclick="fermerModalEdit()">✕</button>
+      </div>
+      <p id="edit-modal-subtitle" style="font-weight: bold; color: var(--primary-color); margin-top: 0;"></p>
+      
+      <div class="settings-group">
+        <label for="editMovieNameInput">Nouveau nom</label>
+        <input type="text" id="editMovieNameInput" placeholder="Nom de l'élément" style="width: 100%;">
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button class="save-modal-btn" id="saveMovieNameBtn" style="flex: 1; padding: 12px 16px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; border: none; cursor: pointer; box-sizing: border-box;">Enregistrer</button>
+        <button class="delete-btn" id="deleteMovieBtn" style="flex: 1; padding: 12px 16px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; border: none; cursor: pointer; box-sizing: border-box;">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-drawer-toggle" onclick="toggleDrawer()">
+    📥 En attente (<span id="pending-count">0</span>)
+  </button>
+
+  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
+
+  <div class="drawer" id="pendingDrawer">
+    <div class="drawer-header">
+      <h3 style="margin:0; color: var(--primary-color);">📥 Films & Sagas en attente</h3>
+      <button onclick="toggleDrawer()" style="background:none; border:none; color:inherit; font-size:1.2rem; cursor:pointer;">✕</button>
+    </div>
+    
+    <div class="drawer-content">
+      <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 5px;">Colles ta liste en vrac (un film par ligne) : choisis ensuite les films à ajouter et leur genre !</p>
+      <textarea id="bulkPendingInput" rows="4" placeholder="Film 1&#10;Film 2" style="width:100%; padding:10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-color); color:var(--text-color); box-sizing:border-box; margin-bottom:10px;"></textarea>
+      <button class="add-btn" onclick="importBulkPending()" style="width:100%; margin-bottom:20px;">Ajouter à la liste d'attente</button>
+
+      <h4 style="margin:0 0 10px 0; color: var(--primary-color);">Liste actuelle :</h4>
+      <div id="pendingListContainer" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px;"></div>
+    </div>
+  </div>
+
+  <script>
+    function handleEnterKey(event, callback) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        callback();
+      }
+    }
+
+    const defaultGenres = [
+      "Action / Aventure", "Comédie", "Drame / Policier",
+      "Science-Fiction", "Romance / Musical", "Horreur / Thriller"
+    ];
+
+    const defaultDisneyGenres = ["Disney", "Animation"];
+
+    const defaultFilms = [
+      { name: "Scarface", genre: "Drame / Policier", checked: true, highlighted: false, rating: 5, comment: "Un classique absolu !" },
+      { name: "Inception", genre: "Science-Fiction", checked: false, highlighted: false, rating: 0, comment: "" },
+      { name: "Jurassic Park", genre: "Action / Aventure", checked: false, highlighted: false, rating: 0, comment: "" }
+    ];
+
+    const defaultSagas = [
+      {
+        name: "Matrix",
+        genre: "Science-Fiction",
+        highlighted: false,
+        opuses: [
+          { name: "Matrix (Opus 1)", checked: false, rating: 0, comment: "" },
+          { name: "Matrix Reloaded", checked: false, rating: 0, comment: "" },
+          { name: "Matrix Revolutions", checked: false, rating: 0, comment: "" }
+        ]
+      },
+      {
+        name: "Le Seigneur des Anneaux",
+        genre: "Action / Aventure",
+        highlighted: false,
+        opuses: [
+          { name: "La Communauté de l'Anneau", checked: true, rating: 5, comment: "Magique !" },
+          { name: "Les Deux Tours", checked: false, rating: 0, comment: "" },
+          { name: "Le Retour du Roi", checked: false, rating: 0, comment: "" }
+        ]
+      }
+    ];
+
+    const defaultDisney = [
+      { name: "Le Roi Lion", genre: "Disney", checked: true, highlighted: false, rating: 5, comment: "" },
+      { name: "Aladdin", genre: "Disney", checked: false, highlighted: false, rating: 0, comment: "" },
+      { name: "Le Voyage de Chihiro", genre: "Animation", checked: false, highlighted: false, rating: 0, comment: "" }
+    ];
+
+    const referenceFilms = [
+      "Forrest Gump", "Scarface", "Inception", "Jurassic Park", "Interstellar", 
+      "Gladiator", "Titanic", "Avatar", "Star Wars", "Le Seigneur des Anneaux",
+      "Pulp Fiction", "Fight Club", "The Dark Knight", "Matrix", "Le Parrain",
+      "La La Land", "Whiplash", "Seven", "Le Roi Lion", "Aladdin"
+    ];
+
+    let genres = JSON.parse(localStorage.getItem("cineroue_genres")) || defaultGenres;
+    let disneyGenres = JSON.parse(localStorage.getItem("cineroue_disney_genres")) || defaultDisneyGenres;
+    let films = JSON.parse(localStorage.getItem("cineroue_films")) || defaultFilms;
+    let sagas = JSON.parse(localStorage.getItem("cineroue_sagas")) || defaultSagas;
+    let disney = JSON.parse(localStorage.getItem("cineroue_disney")) || defaultDisney;
+    let pendingItems = JSON.parse(localStorage.getItem("cineroue_pending")) || [];
+    let currentTheme = localStorage.getItem("cineroue_theme") || "default";
+
+    let pendingFilmIndex = null;
+    let pendingOpusTarget = null;
+    let pendingDisneyIndex = null;
+
+    // Variables pour gérer l'édition dynamique (Film, Saga, Opus ou Disney)
+    let currentEditTarget = null; // { type: 'film'|'saga'|'opus'|'disney', index: ..., subIndex: ... }
+
+    document.getElementById("body-root").className = `theme-${currentTheme}`;
+    document.getElementById("theme-select").value = currentTheme;
+
+    function changeTheme(themeVal) {
+      currentTheme = themeVal;
+      localStorage.setItem("cineroue_theme", themeVal);
+      document.getElementById("body-root").className = `theme-${themeVal}`;
+    }
+
+    function sortGenres() {
+      genres.sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
+    }
+
+    function clearHighlights() {
+      films.forEach(f => f.highlighted = false);
+      sagas.forEach(s => s.highlighted = false);
+      disney.forEach(d => d.highlighted = false);
+    }
+
+    function saveData() {
+      sortGenres();
+      localStorage.setItem("cineroue_genres", JSON.stringify(genres));
+      localStorage.setItem("cineroue_disney_genres", JSON.stringify(disneyGenres));
+      localStorage.setItem("cineroue_films", JSON.stringify(films));
+      localStorage.setItem("cineroue_sagas", JSON.stringify(sagas));
+      localStorage.setItem("cineroue_disney", JSON.stringify(disney));
+      localStorage.setItem("cineroue_pending", JSON.stringify(pendingItems));
+    }
+
+    function toggleDrawer() {
+      const drawer = document.getElementById('pendingDrawer');
+      const overlay = document.getElementById('drawerOverlay');
+      drawer.classList.toggle('active');
+      overlay.classList.toggle('active');
+    }
+
+    function calculerDistance(a, b) {
+      const matrix = [];
+      for (let i = 0; i <= b.length; i++) { matrix[i] = [i]; }
+      for (let j = 0; j <= a.length; j++) { matrix[0][j] = j; }
+      for (let i = 1; i <= b.length; i++) {
+        for (let j = 1; j <= a.length; j++) {
+          if (b.charAt(i - 1) == a.charAt(j - 1)) {
+            matrix[i][j] = matrix[i - 1][j - 1];
+          } else {
+            matrix[i][j] = Math.min(matrix[i - 1][j - 1] + 1, Math.min(matrix[i][j - 1] + 1, matrix[i - 1][j] + 1));
+          }
+        }
+      }
+      return matrix[b.length][a.length];
+    }
+
+    function similitude(a, b) {
+      const longer = a.length > b.length ? a : b;
+      if (longer.length === 0) return 100.0;
+      return (longer.length - calculerDistance(longer, a.length > b.length ? b : a)) / longer.length * 100;
+    }
+
+    function normaliserTitre(titre) {
+      return titre
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function corrigerOrthographe(titreSaisi) {
+      const normSaisi = normaliserTitre(titreSaisi);
+      let meilleurMatch = titreSaisi;
+      let maxSimil = 0;
+
+      for (let ref of referenceFilms) {
+        const normRef = normaliserTitre(ref);
+        const sim = similitude(normSaisi, normRef);
+        if (sim > maxSimil) {
+          maxSimil = sim;
+          meilleurMatch = ref;
+        }
+      }
+
+      for (let f of films) {
+        const normExist = normaliserTitre(f.name);
+        const sim = similitude(normSaisi, normExist);
+        if (sim > maxSimil) {
+          maxSimil = sim;
+          meilleurMatch = f.name;
+        }
+      }
+
+      if (maxSimil >= 80) {
+        return meilleurMatch;
+      }
+
+      return titreSaisi.charAt(0).toUpperCase() + titreSaisi.slice(1);
+    }
+
+    /* --- Gestion de la modale d'édition unifiée (Film / Saga / Opus / Disney) --- */
+    function openEditModal(targetType, index, subIndex = null) {
+      currentEditTarget = { type: targetType, index, subIndex };
+      let currentName = "";
+      let subtitleText = "";
+
+      if (targetType === 'film') {
+        currentName = films[index].name;
+        subtitleText = `Film : ${currentName}`;
+      } else if (targetType === 'saga') {
+        currentName = sagas[index].name;
+        subtitleText = `Saga : ${currentName}`;
+      } else if (targetType === 'opus') {
+        currentName = sagas[index].opuses[subIndex].name;
+        subtitleText = `Opus : ${sagas[index].name} - ${currentName}`;
+      } else if (targetType === 'disney') {
+        currentName = disney[index].name;
+        subtitleText = `Disney / Animation : ${currentName}`;
+      }
+
+      document.getElementById('edit-modal-subtitle').innerText = subtitleText;
+      document.getElementById('editMovieNameInput').value = currentName;
+      document.getElementById('editMovieModal').classList.add('active');
+    }
+
+    function fermerModalEdit() {
+      document.getElementById('editMovieModal').classList.remove('active');
+      currentEditTarget = null;
+    }
+
+    document.getElementById('saveMovieNameBtn').addEventListener('click', function() {
+      const newName = document.getElementById('editMovieNameInput').value.trim();
+      if (newName && currentEditTarget !== null) {
+        clearHighlights();
+        const { type, index, subIndex } = currentEditTarget;
+
+        if (type === 'film') films[index].name = newName;
+        else if (type === 'saga') sagas[index].name = newName;
+        else if (type === 'opus') sagas[index].opuses[subIndex].name = newName;
+        else if (type === 'disney') disney[index].name = newName;
+
+        renderFilmList();
+        renderSagaList();
+        renderDisneyList();
+        fermerModalEdit();
+      }
+    });
+
+    document.getElementById('deleteMovieBtn').addEventListener('click', function() {
+      if (currentEditTarget !== null && confirm("Êtes-vous sûr de vouloir supprimer cet élément ?")) {
+        clearHighlights();
+        const { type, index, subIndex } = currentEditTarget;
+
+        if (type === 'film') films.splice(index, 1);
+        else if (type === 'saga') sagas.splice(index, 1);
+        else if (type === 'opus') sagas[index].opuses.splice(subIndex, 1);
+        else if (type === 'disney') disney.splice(index, 1);
+
+        renderFilmList();
+        renderSagaList();
+        renderDisneyList();
+        fermerModalEdit();
+      }
+    });
+
+    function importBulkPending() {
+      const textarea = document.getElementById('bulkPendingInput');
+      const texteBrut = textarea.value;
+      const lignes = texteBrut.split('\n');
+      
+      const titresNormalisesVus = pendingItems.map(item => normaliserTitre(item.title));
+      films.forEach(f => titresNormalisesVus.push(normaliserTitre(f.name)));
+
+      let nombreAjoutes = 0;
+      let nombreDoublons = 0;
+      const seuilSimilarite = 85;
+
+      lignes.forEach(ligne => {
+        const ligneBrute = ligne.trim();
+        if (ligneBrute === "") return;
+
+        const titreCorrige = corrigerOrthographe(ligneBrute);
+        const titreNorm = normaliserTitre(titreCorrige);
+        if (titreNorm === "") return;
+
+        let estDoublon = false;
+        for (let i = 0; i < titresNormalisesVus.length; i++) {
+          const existant = titresNormalisesVus[i];
+          if (titreNorm === existant || similitude(titreNorm, existant) >= seuilSimilarite) {
+            estDoublon = true;
+            break;
+          }
+        }
+
+        if (estDoublon) {
+          nombreDoublons++;
+        } else {
+          titresNormalisesVus.push(titreNorm);
+          pendingItems.push({ id: Date.now() + Math.random(), title: titreCorrige });
+          nombreAjoutes++;
+        }
+      });
+
+      textarea.value = '';
+      saveData();
+      renderPendingList();
+      alert(`${nombreAjoutes} élément(s) ajouté(s) en attente avec correction orthographique !\n${nombreDoublons} doublon(s) ignoré(s).`);
+    }
+
+    function renderPendingList() {
+      const container = document.getElementById('pendingListContainer');
+      const countSpan = document.getElementById('pending-count');
+      
+      if (countSpan) countSpan.textContent = pendingItems.length;
+      if (!container) return;
+
+      if (pendingItems.length === 0) {
+        container.innerHTML = '<p style="opacity:0.5; font-style:italic; margin:0;">Aucun film en attente.</p>';
+        return;
+      }
+
+      container.innerHTML = '';
+      pendingItems.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:var(--bg-color); padding:8px 12px; border-radius:6px; border:1px solid var(--border-color);";
+        div.innerHTML = `
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:8px;">${item.title}</span>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button onclick="promotePending(${index})" style="background:var(--accent-btn); border:none; color:white; padding:4px 8px; border-radius:4px; cursor:pointer;" title="Transférer vers les films">Valider</button>
+            <button onclick="deletePending(${index})" class="delete-btn" style="padding:4px 8px;" title="Supprimer">Suppr</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function promotePending(index) {
+      const item = pendingItems[index];
+      const defaultGenre = genres[0] || "Non classé";
+      films.push({ name: item.title, genre: defaultGenre, checked: false, highlighted: false, rating: 0, comment: "" });
+      pendingItems.splice(index, 1);
+      saveData();
+      renderPendingList();
+      renderFilmList();
+      alert(`"${item.title}" a été transféré dans vos films !`);
+    }
+
+    function deletePending(index) {
+      pendingItems.splice(index, 1);
+      saveData();
+      renderPendingList();
+    }
+
+function exportData() {
+  const backup = { genres, disneyGenres, films, sagas, disney, pendingItems };
+  const jsonStr = JSON.stringify(backup, null, 2);
+  const blob = new Blob([jsonStr], { type: "application/json" });
+  const fileName = `sauvegarde_cineroue_${new Date().toISOString().slice(0,10)}.json`;
+
+  const file = new File([blob], fileName, { type: "application/json" });
+  
+  // Utilise le partage natif uniquement si l'appareil est mobile et supporté
+  const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({
+      files: [file],
+      title: 'Sauvegarde CineRoue',
+    }).catch((error) => console.log('Partage annulé', error));
+  } else {
+    // Téléchargement direct pour le PC et les navigateurs non compatibles
+    const url = URL.createObjectURL(blob);
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute("href", url);
+    downloadAnchor.setAttribute("download", fileName);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    setTimeout(() => {
+      downloadAnchor.remove();
+      URL.revokeObjectURL(url);
+    }, 100);
+  }
+}
+
+    function importData(event) {
+      const fileReader = new FileReader();
+      if (event.target.files[0]) {
+        fileReader.readAsText(event.target.files[0], "UTF-8");
+        fileReader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (parsed.genres && parsed.films && parsed.sagas) {
+              genres = parsed.genres;
+              films = parsed.films;
+              sagas = parsed.sagas;
+              if (parsed.disneyGenres) disneyGenres = parsed.disneyGenres;
+              if (parsed.disney) disney = parsed.disney;
+              if (parsed.pendingItems) pendingItems = parsed.pendingItems;
+              saveData();
+              renderFilmList();
+              renderSagaList();
+              renderDisneyList();
+              renderPendingList();
+              renderTracker();
+              alert("Sauvegarde importée avec succès !");
+              closeSettingsModal();
+            } else {
+              alert("Format de fichier invalide.");
+            }
+          } catch (err) {
+            alert("Erreur lors de la lecture du fichier JSON.");
+          }
+        };
+      }
+    }
+
+    function confirmResetData() {
+      if (confirm("Es-tu sûr de vouloir effacer toutes tes données et réinitialiser l'application ? Cette action est irréversible (pense à exporter avant).")) {
+        localStorage.removeItem("cineroue_genres");
+        localStorage.removeItem("cineroue_disney_genres");
+        localStorage.removeItem("cineroue_films");
+        localStorage.removeItem("cineroue_sagas");
+        localStorage.removeItem("cineroue_disney");
+        localStorage.removeItem("cineroue_pending");
+        localStorage.removeItem("cineroue_theme");
+        location.reload();
+      }
+    }
+
+    const wheelColors = ["#fec7d7", "#b3e5fc", "#c8e6c9", "#e1bee7", "#fed0bb", "#d1c4e9", "#b2dfdb", "#ffe0b2"];
+
+    function switchTab(tabName) {
+      clearHighlights();
+      renderFilmList();
+      renderSagaList();
+      renderDisneyList();
+      if (tabName === 'tracker') {
+        renderTracker();
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+      if (tabName === 'films') {
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        document.getElementById('tab-films').classList.add('active');
+        drawWheelFilms();
+      } else if (tabName === 'sagas') {
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.getElementById('tab-sagas').classList.add('active');
+        drawWheelSagas();
+      } else if (tabName === 'disney') {
+        document.querySelectorAll('.tab-btn')[2].classList.add('active');
+        document.getElementById('tab-disney').classList.add('active');
+        drawWheelDisney();
+      } else if (tabName === 'tracker') {
+        document.querySelectorAll('.tab-btn')[3].classList.add('active');
+        document.getElementById('tab-tracker').classList.add('active');
+      }
+    }
+
+    function updateSelectColor(selectElement) {
+      if (selectElement.value === "") {
+        selectElement.classList.add("is-placeholder");
+      } else {
+        selectElement.classList.remove("is-placeholder");
+      }
+    }
+
+    function updateGenreSelects() {
+      sortGenres();
+      
+      const selectAdd = document.getElementById("film-genre-select");
+      const currentAdd = selectAdd.value || "";
+      selectAdd.innerHTML = "";
+      const placeholderOpt = document.createElement("option");
+      placeholderOpt.value = "";
+      placeholderOpt.innerText = "Genre...";
+      placeholderOpt.disabled = true;
+      placeholderOpt.selected = !currentAdd;
+      selectAdd.appendChild(placeholderOpt);
+
+      const sagaSelectAdd = document.getElementById("saga-genre-select");
+      const currentSagaAdd = sagaSelectAdd ? sagaSelectAdd.value : "";
+      if (sagaSelectAdd) {
+        sagaSelectAdd.innerHTML = "";
+        const sagaPlaceholderOpt = document.createElement("option");
+        sagaPlaceholderOpt.value = "";
+        sagaPlaceholderOpt.innerText = "Genre...";
+        sagaPlaceholderOpt.disabled = true;
+        sagaPlaceholderOpt.selected = !currentSagaAdd;
+        sagaSelectAdd.appendChild(sagaPlaceholderOpt);
+      }
+
+      genres.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g; opt.innerText = g;
+        selectAdd.appendChild(opt);
+
+        if (sagaSelectAdd) {
+          const optSaga = document.createElement("option");
+          optSaga.value = g; optSaga.innerText = g;
+          sagaSelectAdd.appendChild(optSaga);
+        }
+      });
+
+      selectAdd.value = genres.includes(currentAdd) ? currentAdd : "";
+      updateSelectColor(selectAdd);
+
+      if (sagaSelectAdd) {
+        sagaSelectAdd.value = genres.includes(currentSagaAdd) ? currentSagaAdd : "";
+        updateSelectColor(sagaSelectAdd);
+      }
+
+      const wheelFilter = document.getElementById("wheel-genre-filter");
+      const currentFilter = wheelFilter.value || "Tous les genres";
+      wheelFilter.innerHTML = "";
+      
+      const optAll = document.createElement("option");
+      optAll.value = "Tous les genres";
+      optAll.innerText = "Tous les genres";
+      wheelFilter.appendChild(optAll);
+
+      genres.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g; opt.innerText = g;
+        wheelFilter.appendChild(opt);
+      });
+      wheelFilter.value = (currentFilter === "Tous les genres" || genres.includes(currentFilter)) ? currentFilter : "Tous les genres";
+
+      const wheelSagaFilter = document.getElementById("wheel-saga-genre-filter");
+      const currentSagaFilter = wheelSagaFilter ? wheelSagaFilter.value || "Tous les genres" : "Tous les genres";
+      if (wheelSagaFilter) {
+        wheelSagaFilter.innerHTML = "";
+        const optSagaAll = document.createElement("option");
+        optSagaAll.value = "Tous les genres";
+        optSagaAll.innerText = "Tous les genres";
+        wheelSagaFilter.appendChild(optSagaAll);
+
+        genres.forEach(g => {
+          const opt = document.createElement("option");
+          opt.value = g; opt.innerText = g;
+          wheelSagaFilter.appendChild(opt);
+        });
+        wheelSagaFilter.value = (currentSagaFilter === "Tous les genres" || genres.includes(currentSagaFilter)) ? currentSagaFilter : "Tous les genres";
+      }
+    }
+
+    function updateDisneyGenreSelects() {
+      const selectAdd = document.getElementById("disney-genre-select");
+      if (!selectAdd) return;
+      const currentAdd = selectAdd.value || "Disney";
+      selectAdd.innerHTML = "";
+      disneyGenres.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g; opt.innerText = g;
+        selectAdd.appendChild(opt);
+      });
+      selectAdd.value = disneyGenres.includes(currentAdd) ? currentAdd : disneyGenres[0];
+      updateSelectColor(selectAdd);
+
+      const wheelFilter = document.getElementById("wheel-disney-genre-filter");
+      if (!wheelFilter) return;
+      const currentFilter = wheelFilter.value || "Toutes les catégories";
+      wheelFilter.innerHTML = "";
+      
+      const optAll = document.createElement("option");
+      optAll.value = "Toutes les catégories";
+      optAll.innerText = "Toutes les catégories";
+      wheelFilter.appendChild(optAll);
+
+      disneyGenres.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g; opt.innerText = g;
+        wheelFilter.appendChild(opt);
+      });
+      wheelFilter.value = (currentFilter === "Toutes les catégories" || disneyGenres.includes(currentFilter)) ? currentFilter : "Toutes les catégories";
+    }
+
+    function getFilteredFilmsForWheel() {
+      const filterVal = document.getElementById("wheel-genre-filter").value;
+      const unchecked = films.filter(f => !f.checked);
+      if (filterVal === "Tous les genres" || !filterVal) return unchecked;
+      return unchecked.filter(f => f.genre === filterVal);
+    }
+
+    function getFilteredSagasForWheel() {
+      const filterVal = document.getElementById("wheel-saga-genre-filter") ? document.getElementById("wheel-saga-genre-filter").value : "Tous les genres";
+      const unstarted = sagas.filter(s => s.opuses.length > 0 && !s.opuses.some(o => o.checked));
+      if (filterVal === "Tous les genres" || !filterVal) return unstarted;
+      return unstarted.filter(s => s.genre === filterVal);
+    }
+
+    function getFilteredDisneyForWheel() {
+      const filterVal = document.getElementById("wheel-disney-genre-filter") ? document.getElementById("wheel-disney-genre-filter").value : "Toutes les catégories";
+      const unchecked = disney.filter(d => !d.checked);
+      if (filterVal === "Toutes les catégories" || !filterVal) return unchecked;
+      return unchecked.filter(d => d.genre === filterVal);
+    }
+
+    function filterFilmsBySearch() {
+      renderFilmList();
+    }
+
+    function handleDragStart(e, type, index) {
+      e.dataTransfer.setData('text/plain', JSON.stringify({ type, index }));
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+    }
+
+    function handleDragEnter(e) {
+      e.preventDefault();
+      const card = e.currentTarget.closest('.genre-card');
+      if (card) card.classList.add('drag-over');
+    }
+
+    function handleDragLeave(e) {
+      const card = e.currentTarget.closest('.genre-card');
+      if (card && !card.contains(e.relatedTarget)) {
+        card.classList.remove('drag-over');
+      }
+    }
+
+    function handleDrop(e, targetGenre) {
+      e.preventDefault();
+      const card = e.currentTarget.closest('.genre-card');
+      if (card) card.classList.remove('drag-over');
+
+      try {
+        const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+        clearHighlights();
+        if (data.type === 'film') {
+          films[data.index].genre = targetGenre;
+          renderFilmList();
+        } else if (data.type === 'saga') {
+          sagas[data.index].genre = targetGenre;
+          renderSagaList();
+        }
+      } catch (err) {
+        console.error("Erreur lors du glisser-déposer", err);
+      }
+    }
+
+    function renderFilmList() {
+      sortGenres();
+      updateGenreSelects();
+      const container = document.getElementById("categories-container");
+      container.innerHTML = "";
+
+      const searchQuery = document.getElementById("global-search-input").value.trim().toLowerCase();
+
+      const grouped = {};
+      genres.forEach(genre => { grouped[genre] = []; });
+
+      films.forEach((film, index) => {
+        if (searchQuery && !film.name.toLowerCase().includes(searchQuery)) {
+          return;
+        }
+        if (!grouped[film.genre]) grouped[film.genre] = [];
+        grouped[film.genre].push({ ...film, originalIndex: index });
+      });
+
+      genres.forEach((genre, gIndex) => {
+        const genreFilms = grouped[genre] || [];
+        
+        if (genreFilms.length === 0 && !searchQuery) return;
+        if (searchQuery && genreFilms.length === 0) return;
+
+        const card = document.createElement("div");
+        card.className = "genre-card";
+        card.addEventListener('dragover', handleDragOver);
+        card.addEventListener('dragenter', handleDragEnter);
+        card.addEventListener('dragleave', handleDragLeave);
+        card.addEventListener('drop', (e) => handleDrop(e, genre));
+
+        card.innerHTML = `
+          <div class="card-header" onclick="toggleCardBody('genre-body-${gIndex}')">
+            <span class="card-title">${genre}</span>
+          </div>
+          <div class="card-body" id="genre-body-${gIndex}" style="${searchQuery ? 'display: block;' : ''}">
+            <ul id="genre-ul-${gIndex}"></ul>
+          </div>
+        `;
+        container.appendChild(card);
+
+        const ul = document.getElementById(`genre-ul-${gIndex}`);
+        genreFilms.forEach(film => {
+          const li = document.createElement("li");
+          li.className = "film-row";
+          li.draggable = true;
+          li.addEventListener('dragstart', (e) => handleDragStart(e, 'film', film.originalIndex));
+
+          if (film.checked) li.classList.add("checked");
+          if (film.highlighted) {
+            li.classList.add("highlighted");
+            li.id = "winner-film-item";
+            document.getElementById(`genre-body-${gIndex}`).style.display = "block";
+          }
+
+          li.innerHTML = `
+            <div class="film-row-main">
+              <label style="cursor:pointer; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;">
+                <input type="checkbox" ${film.checked ? "checked" : ""} onchange="handleFilmCheckChange(${film.originalIndex})">
+                <span class="film-name" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${film.name}</span>
+              </label>
+              <div style="display: flex; gap: 4px; align-items: center;">
+                <button class="edit-btn" onclick="event.stopPropagation(); openEditModal('film', ${film.originalIndex})" title="Modifier ou supprimer">✏️</button>
+              </div>
+            </div>
+          `;
+          ul.appendChild(li);
+        });
+      });
+
+      drawWheelFilms();
+      saveData();
+    }
+
+    function renderDisneyList() {
+      updateDisneyGenreSelects();
+      const container = document.getElementById("disney-container");
+      if (!container) return;
+      container.innerHTML = "";
+
+      const grouped = {};
+      disneyGenres.forEach(genre => { grouped[genre] = []; });
+
+      disney.forEach((d, index) => {
+        if (!d.genre) d.genre = "Disney";
+        if (!grouped[d.genre]) grouped[d.genre] = [];
+        grouped[d.genre].push({ ...d, originalIndex: index });
+      });
+
+      disneyGenres.forEach((genre, gIndex) => {
+        const genreItems = grouped[genre] || [];
+        if (genreItems.length === 0) return;
+
+        const card = document.createElement("div");
+        card.className = "genre-card";
+        card.innerHTML = `
+          <div class="card-header" onclick="toggleCardBody('disney-body-${gIndex}')">
+            <span class="card-title">${genre}</span>
+          </div>
+          <div class="card-body" id="disney-body-${gIndex}">
+            <ul id="disney-ul-${gIndex}"></ul>
+          </div>
+        `;
+        container.appendChild(card);
+
+        const ul = document.getElementById(`disney-ul-${gIndex}`);
+        genreItems.forEach(d => {
+          const li = document.createElement("li");
+          li.className = "film-row";
+          if (d.checked) li.classList.add("checked");
+          if (d.highlighted) {
+            li.classList.add("highlighted");
+            li.id = "winner-disney-item";
+            document.getElementById(`disney-body-${gIndex}`).style.display = "block";
+          }
+
+          li.innerHTML = `
+            <div class="film-row-main">
+              <label style="cursor:pointer; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;">
+                <input type="checkbox" ${d.checked ? "checked" : ""} onchange="handleDisneyCheckChange(${d.originalIndex})">
+                <span class="film-name" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${d.name}</span>
+              </label>
+              <div style="display: flex; gap: 4px; align-items: center;">
+                <button class="edit-btn" onclick="event.stopPropagation(); openEditModal('disney', ${d.originalIndex})" title="Modifier ou supprimer">✏️</button>
+              </div>
+            </div>
+          `;
+          ul.appendChild(li);
+        });
+      });
+
+      drawWheelDisney();
+      saveData();
+    }
+
+    function handleFilmCheckChange(index) {
+      clearHighlights();
+      if (!films[index].checked) {
+        pendingFilmIndex = index;
+        pendingOpusTarget = null;
+        pendingDisneyIndex = null;
+        document.getElementById("review-film-title").innerText = `Film : ${films[index].name}`;
+        document.getElementById("review-rating").value = films[index].rating || 3;
+        document.getElementById("review-comment").value = films[index].comment || "";
+        document.getElementById("review-modal").classList.add("active");
+      } else {
+        films[index].checked = false;
+        renderFilmList();
+      }
+    }
+
+    function handleOpusCheckChange(sagaIndex, opusIndex) {
+      clearHighlights();
+      const opus = sagas[sagaIndex].opuses[opusIndex];
+      if (!opus.checked) {
+        pendingOpusTarget = { sagaIndex, opusIndex };
+        pendingFilmIndex = null;
+        pendingDisneyIndex = null;
+        document.getElementById("review-film-title").innerText = `Opus : ${sagas[sagaIndex].name} - ${opus.name}`;
+        document.getElementById("review-rating").value = opus.rating || 3;
+        document.getElementById("review-comment").value = opus.comment || "";
+        document.getElementById("review-modal").classList.add("active");
+      } else {
+        opus.checked = false;
+        renderSagaList();
+      }
+    }
+
+    function handleDisneyCheckChange(index) {
+      clearHighlights();
+      if (!disney[index].checked) {
+        pendingDisneyIndex = index;
+        pendingFilmIndex = null;
+        pendingOpusTarget = null;
+        document.getElementById("review-film-title").innerText = `Disney / Animation : ${disney[index].name}`;
+        document.getElementById("review-rating").value = disney[index].rating || 3;
+        document.getElementById("review-comment").value = disney[index].comment || "";
+        document.getElementById("review-modal").classList.add("active");
+      } else {
+        disney[index].checked = false;
+        renderDisneyList();
+      }
+    }
+
+    function saveFilmReview() {
+      if (pendingFilmIndex !== null) {
+        films[pendingFilmIndex].checked = true;
+        films[pendingFilmIndex].rating = parseInt(document.getElementById("review-rating").value);
+        films[pendingFilmIndex].comment = document.getElementById("review-comment").value.trim();
+        pendingFilmIndex = null;
+        closeReviewModal();
+        renderFilmList();
+      } else if (pendingOpusTarget !== null) {
+        const { sagaIndex, opusIndex } = pendingOpusTarget;
+        sagas[sagaIndex].opuses[opusIndex].checked = true;
+        sagas[sagaIndex].opuses[opusIndex].rating = parseInt(document.getElementById("review-rating").value);
+        sagas[sagaIndex].opuses[opusIndex].comment = document.getElementById("review-comment").value.trim();
+        pendingOpusTarget = null;
+        closeReviewModal();
+        renderSagaList();
+      } else if (pendingDisneyIndex !== null) {
+        disney[pendingDisneyIndex].checked = true;
+        disney[pendingDisneyIndex].rating = parseInt(document.getElementById("review-rating").value);
+        disney[pendingDisneyIndex].comment = document.getElementById("review-comment").value.trim();
+        pendingDisneyIndex = null;
+        closeReviewModal();
+        renderDisneyList();
+      }
+    }
+
+    function closeReviewModal() {
+      pendingFilmIndex = null;
+      pendingOpusTarget = null;
+      pendingDisneyIndex = null;
+      document.getElementById("review-modal").classList.remove("active");
+      renderFilmList();
+      renderSagaList();
+      renderDisneyList();
+    }
+
+    function addFilm() {
+      const input = document.getElementById("film-input");
+      const titreBrut = input.value.trim();
+      if (!titreBrut) return;
+
+      const title = corrigerOrthographe(titreBrut);
+      const titreNorm = normaliserTitre(title);
+
+      let existeDeja = false;
+      for (let i = 0; i < films.length; i++) {
+        const existantNorm = normaliserTitre(films[i].name);
+        if (titreNorm === existantNorm || similitude(titreNorm, existantNorm) >= 85) {
+          existeDeja = true;
+          break;
+        }
+      }
+
+      if (existeDeja) {
+        alert(`Le film "${title}" est déjà présent dans votre liste !`);
+        return;
+      }
+
+      clearHighlights();
+      const selectAdd = document.getElementById("film-genre-select");
+      const genre = selectAdd.value || (genres[0] || "Non classé");
+
+      films.push({ name: title, genre: genre, checked: false, highlighted: false, rating: 0, comment: "" });
+      input.value = "";
+      selectAdd.value = ""; 
+      updateSelectColor(selectAdd);
+      renderFilmList();
+    }
+
+    function addDisney() {
+      const input = document.getElementById("disney-input");
+      const title = input.value.trim();
+      if (!title) return;
+      clearHighlights();
+      const selectAdd = document.getElementById("disney-genre-select");
+      const genre = selectAdd ? selectAdd.value : "Disney";
+
+      disney.push({ name: title, genre: genre, checked: false, highlighted: false, rating: 0, comment: "" });
+      input.value = "";
+      renderDisneyList();
+    }
+
+    function renderSagaList() {
+      sortGenres();
+      updateGenreSelects();
+      const container = document.getElementById("sagas-container");
+      container.innerHTML = "";
+
+      const grouped = {};
+      genres.forEach(genre => { grouped[genre] = []; });
+
+      sagas.forEach((saga, index) => {
+        if (!saga.genre) saga.genre = genres[0] || "Non classé";
+        if (!grouped[saga.genre]) grouped[saga.genre] = [];
+        grouped[saga.genre].push({ ...saga, originalIndex: index });
+      });
+
+      genres.forEach((genre, gIndex) => {
+        const genreSagas = grouped[genre] || [];
+
+        if (genreSagas.length === 0) return;
+
+        const card = document.createElement("div");
+        card.className = "genre-card";
+        card.addEventListener('dragover', handleDragOver);
+        card.addEventListener('dragenter', handleDragEnter);
+        card.addEventListener('dragleave', handleDragLeave);
+        card.addEventListener('drop', (e) => handleDrop(e, genre));
+
+        card.innerHTML = `
+          <div class="card-header" onclick="toggleCardBody('saga-genre-body-${gIndex}')">
+            <span class="card-title">${genre}</span>
+          </div>
+          <div class="card-body" id="saga-genre-body-${gIndex}">
+            <div id="saga-genre-list-${gIndex}"></div>
+          </div>
+        `;
+        container.appendChild(card);
+
+        const listDiv = document.getElementById(`saga-genre-list-${gIndex}`);
+        genreSagas.forEach(saga => {
+          const seenCount = saga.opuses.filter(o => o.checked).length;
+          const totalCount = saga.opuses.length;
+          const isUnstarted = totalCount > 0 && seenCount === 0;
+
+          const sagaSubCard = document.createElement("div");
+          sagaSubCard.className = `saga-card ${saga.highlighted ? 'highlighted' : ''}`;
+          sagaSubCard.draggable = true;
+          sagaSubCard.addEventListener('dragstart', (e) => handleDragStart(e, 'saga', saga.originalIndex));
+
+          if (saga.highlighted) sagaSubCard.id = "winner-saga-item";
+          sagaSubCard.style.marginBottom = "10px";
+
+          sagaSubCard.innerHTML = `
+            <div class="card-header" onclick="event.stopPropagation(); toggleCardBody('saga-body-${saga.originalIndex}')" style="background: var(--bg-color); cursor: grab;">
+              <span class="card-title" style="font-size: 0.95rem;">${saga.name}</span>
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <span class="badge ${isUnstarted ? 'new' : ''} count-badge">${isUnstarted ? 'Non commencée' : `${seenCount}/${totalCount} vus`}</span>
+                <button class="edit-btn" onclick="event.stopPropagation(); openEditModal('saga', ${saga.originalIndex})" title="Modifier le nom de la saga">✏️</button>
+              </div>
+            </div>
+            <div class="card-body" id="saga-body-${saga.originalIndex}" style="display:none;">
+              <div class="opus-list"><ul id="opus-ul-${saga.originalIndex}"></ul></div>
+              <div class="add-opus-group">
+                <input type="text" id="opus-input-${saga.originalIndex}" placeholder="Titre de l'opus..." style="flex:1;" onkeydown="handleEnterKey(event, () => addOpus(${saga.originalIndex}))">
+                <button class="add-btn" onclick="addOpus(${saga.originalIndex})">+ Opus</button>
+              </div>
+            </div>
+          `;
+          listDiv.appendChild(sagaSubCard);
+
+          const ul = document.getElementById(`opus-ul-${saga.originalIndex}`);
+          saga.opuses.forEach((opus, oIndex) => {
+            const li = document.createElement("li");
+            li.className = "film-row";
+            li.style.cursor = "default";
+            if (opus.checked) li.classList.add("checked");
+            li.innerHTML = `
+              <div class="film-row-main">
+                <label style="cursor:pointer; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;">
+                  <input type="checkbox" ${opus.checked ? "checked" : ""} onchange="handleOpusCheckChange(${saga.originalIndex}, ${oIndex})">
+                  <span class="film-name" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${oIndex + 1}. ${opus.name}</span>
+                </label>
+                <div style="display: flex; gap: 4px; align-items: center;">
+                  <button class="edit-btn" onclick="event.stopPropagation(); openEditModal('opus', ${saga.originalIndex}, ${oIndex})" title="Modifier le nom de l'opus">✏️</button>
+                </div>
+              </div>
+            `;
+            ul.appendChild(li);
+          });
+        });
+      });
+
+      drawWheelSagas();
+      saveData();
+    }
+
+    function addSaga() {
+      const input = document.getElementById("saga-input");
+      const title = input.value.trim();
+      if (!title) return;
+      clearHighlights();
+
+      const selectAdd = document.getElementById("saga-genre-select");
+      const genre = selectAdd.value || (genres[0] || "Non classé");
+
+      const newIndex = sagas.length;
+      sagas.push({ name: title, genre: genre, highlighted: false, opuses: [] });
+      input.value = "";
+      selectAdd.value = "";
+      updateSelectColor(selectAdd);
+      renderSagaList();
+
+      const sagaBody = document.getElementById(`saga-body-${newIndex}`);
+      if (sagaBody) sagaBody.style.display = "block";
+    }
+
+    function addOpus(sagaIndex) {
+      const input = document.getElementById(`opus-input-${sagaIndex}`);
+      if (input.value.trim()) {
+        clearHighlights();
+        sagas[sagaIndex].opuses.push({ name: input.value.trim(), checked: false, rating: 0, comment: "" });
+        input.value = "";
+        renderSagaList();
+        const sagaBody = document.getElementById(`saga-body-${sagaIndex}`);
+        if (sagaBody) sagaBody.style.display = "block";
+      }
+    }
+
+    function toggleCardBody(id) {
+      const body = document.getElementById(id);
+      body.style.display = (body.style.display === "none" || body.style.display === "") ? "block" : "none";
+    }
+
+    function renderTracker() {
+      const vusFilms = films.filter(f => f.checked).map(f => ({
+        name: f.name,
+        genre: f.genre,
+        rating: f.rating || 0,
+        comment: f.comment || ""
+      }));
+
+      const vusSagasOpuses = [];
+      sagas.forEach(saga => {
+        saga.opuses.forEach(opus => {
+          if (opus.checked) {
+            vusSagasOpuses.push({
+              name: opus.name,
+              genre: `Saga : ${saga.name}`,
+              rating: opus.rating || 0,
+              comment: opus.comment || ""
+            });
+          }
+        });
+      });
+
+      const vusDisney = disney.filter(d => d.checked).map(d => ({
+        name: d.name,
+        genre: `✨ ${d.genre || 'Disney'}`,
+        rating: d.rating || 0,
+        comment: d.comment || ""
+      }));
+
+      const allVus = [...vusFilms, ...vusSagasOpuses, ...vusDisney];
+      const restants = films.filter(f => !f.checked);
+      const sagasCompletes = sagas.filter(s => s.opuses.length > 0 && s.opuses.every(o => o.checked));
+      const disneyVusCount = disney.filter(d => d.checked).length;
+
+      document.getElementById("stat-films-vus").innerText = allVus.length;
+      document.getElementById("stat-films-restants").innerText = restants.length;
+      document.getElementById("stat-sagas-completes").innerText = sagasCompletes.length;
+      document.getElementById("stat-disney-vus").innerText = disneyVusCount;
+
+      const tbody = document.getElementById("tracker-table-body");
+      tbody.innerHTML = "";
+
+      if (allVus.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted-color);">Aucun film ou opus visionné pour le moment. Coche tes éléments pour les voir apparaître ici !</td></tr>`;
+        return;
+      }
+
+      allVus.forEach(item => {
+        const tr = document.createElement("tr");
+        const starsStr = item.rating ? "★".repeat(item.rating) + "☆".repeat(5 - item.rating) : "Coup de coeur !";
+        tr.innerHTML = `
+          <td style="font-weight: bold; color: var(--primary-color);">${item.name}</td>
+          <td><span class="badge count-badge">${item.genre}</span></td>
+          <td><span class="stars">${starsStr}</span></td>
+          <td style="color: var(--muted-color);">${item.comment || "—"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function drawGenericWheel(canvasId, items, labelKey) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const numOptions = items.length;
+      const arc = Math.PI / (numOptions / 2);
+
+      ctx.clearRect(0, 0, 300, 300);
+
+      if (numOptions === 0) {
+        ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-color');
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText("Aucun élément !", 150, 150);
+        return;
+      }
+
+      for (let i = 0; i < numOptions; i++) {
+        const angle = currentAngles[canvasId] + i * arc;
+        ctx.fillStyle = wheelColors[i % wheelColors.length];
+
+        ctx.beginPath();
+        ctx.arc(150, 150, 140, angle, angle + arc, false);
+        ctx.arc(150, 150, 0, angle + arc, angle, true);
+        ctx.fill();
+
+        ctx.save();
+        ctx.fillStyle = "#16161a";
+        ctx.translate(150 + Math.cos(angle + arc / 2) * 90, 150 + Math.sin(angle + arc / 2) * 90);
+        ctx.rotate(angle + arc / 2 + Math.PI / 2);
+        const text = items[i][labelKey];
+        ctx.font = 'bold 9px sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText(text.length > 18 ? text.substring(0, 15) + "..." : text, 0, 0);
+        ctx.restore();
+      }
+    }
+
+    let currentAngles = { "wheel-films": 0, "wheel-sagas": 0, "wheel-disney": 0 };
+    let spinTime = 0, spinTimeTotal = 0, spinAngleStart = 0, spinTimeout = null;
+
+    function drawWheelFilms() { drawGenericWheel("wheel-films", getFilteredFilmsForWheel(), "name"); }
+    function drawWheelSagas() { drawGenericWheel("wheel-sagas", getFilteredSagasForWheel(), "name"); }
+    function drawWheelDisney() { drawGenericWheel("wheel-disney", getFilteredDisneyForWheel(), "name"); }
+
+    function spinGenericWheel(canvasId, btnId, items, onWin) {
+      if (items.length === 0) return;
+      clearHighlights();
+      if (canvasId === "wheel-films") renderFilmList();
+      else if (canvasId === "wheel-sagas") renderSagaList();
+      else if (canvasId === "wheel-disney") renderDisneyList();
+
+      document.getElementById(btnId).disabled = true;
+      spinAngleStart = Math.random() * 20 + 45;
+      spinTime = 0;
+      spinTimeTotal = Math.random() * 500 + 1200;
+
+      function rotate() {
+        spinTime += 16;
+        if (spinTime >= spinTimeTotal) {
+          clearTimeout(spinTimeout);
+          const numOptions = items.length;
+          const arc = Math.PI / (numOptions / 2);
+          let degrees = currentAngles[canvasId] * 180 / Math.PI + 90;
+          let arcd = arc * 180 / Math.PI;
+          let index = Math.floor((360 - (degrees % 360)) / arcd) % numOptions;
+
+          onWin(items[index]);
+          document.getElementById(btnId).disabled = false;
+          return;
+        }
+        const spinAngle = spinAngleStart - easeOut(spinTime, 0, spinAngleStart, spinTimeTotal);
+        currentAngles[canvasId] += (spinAngle * Math.PI / 180);
+        
+        if (canvasId === "wheel-films") drawWheelFilms();
+        else if (canvasId === "wheel-sagas") drawWheelSagas();
+        else if (canvasId === "wheel-disney") drawWheelDisney();
+
+        spinTimeout = setTimeout(rotate, 16);
+      }
+      rotate();
+    }
+
+    function spinWheelFilms() {
+      const items = getFilteredFilmsForWheel();
+      spinGenericWheel("wheel-films", "spin-btn-films", items, (winner) => {
+        clearHighlights();
+        const idx = films.findIndex(f => f.name === winner.name);
+        if (idx !== -1) films[idx].highlighted = true;
+        renderFilmList();
+
+        setTimeout(() => {
+          const el = document.getElementById("winner-film-item");
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+      });
+    }
+
+    function spinWheelSagas() {
+      const items = getFilteredSagasForWheel();
+      spinGenericWheel("wheel-sagas", "spin-btn-sagas", items, (winner) => {
+        clearHighlights();
+        const idx = sagas.findIndex(s => s.name === winner.name);
+        if (idx !== -1) sagas[idx].highlighted = true;
+        renderSagaList();
+
+        setTimeout(() => {
+          const el = document.getElementById("winner-saga-item");
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const body = document.getElementById(`saga-body-${idx}`);
+            if (body) body.style.display = "block";
+          }
+        }, 100);
+      });
+    }
+
+    function spinWheelDisney() {
+      const items = getFilteredDisneyForWheel();
+      spinGenericWheel("wheel-disney", "spin-btn-disney", items, (winner) => {
+        clearHighlights();
+        const idx = disney.findIndex(d => d.name === winner.name);
+        if (idx !== -1) disney[idx].highlighted = true;
+        renderDisneyList();
+
+        setTimeout(() => {
+          const el = document.getElementById("winner-disney-item");
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+      });
+    }
+
+    function easeOut(t, b, c, d) {
+      const ts = (t /= d) * t;
+      const tc = ts * t;
+      return b + c * (tc + -3 * ts + 3 * t);
+    }
+
+    function openSettingsModal() { document.getElementById("settings-modal").classList.add("active"); }
+    function closeSettingsModal() { document.getElementById("settings-modal").classList.remove("active"); }
+
+    function openGenreModal() { renderModalGenres(); document.getElementById("genre-modal").classList.add("active"); }
+    function closeGenreModal() { document.getElementById("genre-modal").classList.remove("active"); }
+
+    function renderModalGenres() {
+      sortGenres();
+      const container = document.getElementById("modal-genre-list");
+      container.innerHTML = "";
+      genres.forEach((g, index) => {
+        const item = document.createElement("div");
+        item.className = "genre-item-manage";
+        item.innerHTML = `
+          <input type="text" value="${g}" id="genre-input-${index}">
+          <button class="delete-btn" onclick="deleteGenre(${index})">🗑️</button>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function addNewGenre() {
+      const val = document.getElementById("new-genre-input").value.trim();
+      if (val && !genres.includes(val)) {
+        clearHighlights();
+        genres.push(val);
+        sortGenres();
+        document.getElementById("new-genre-input").value = "";
+        renderModalGenres();
+        renderFilmList();
+      }
+    }
+
+    function deleteGenre(index) {
+      if (confirm(`Supprimer le genre "${genres[index]}" ? Les films et sagas associés basculeront sur un autre genre.`)) {
+        clearHighlights();
+        const deletedGenre = genres[index];
+        genres.splice(index, 1);
+        const alertFallback = genres[0] || "Non classé";
+        films.forEach(f => { if (f.genre === deletedGenre) f.genre = alertFallback; });
+        sagas.forEach(s => { if (s.genre === deletedGenre) s.genre = alertFallback; });
+        renderModalGenres();
+        renderFilmList();
+      }
+    }
+
+    function saveAllGenres() {
+      clearHighlights();
+      const newGenres = [];
+      const genreMap = {};
+      genres.forEach((oldName, index) => {
+        const input = document.getElementById(`genre-input-${index}`);
+        if (input && input.value.trim()) {
+          const newName = input.value.trim();
+          newGenres.push(newName);
+          genreMap[oldName] = newName;
+        }
+      });
+      films.forEach(f => { if (genreMap[f.genre]) f.genre = genreMap[f.genre]; });
+      sagas.forEach(s => { if (genreMap[s.genre]) s.genre = genreMap[s.genre]; });
+      genres = newGenres;
+      sortGenres();
+      renderFilmList();
+      closeGenreModal();
+    }
+
+    renderFilmList();
+    renderSagaList();
+    renderDisneyList();
+    renderPendingList();
+  </script>
+</body>
+</html>
