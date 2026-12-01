@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ma CineRoue 🍿</title>
   <link rel="icon" type="image/png" href="cine-roue-logo.png">
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg-color: #16161a;
@@ -601,6 +604,7 @@
 
   <div class="top-left-controls">
     <button class="icon-btn" onclick="openSettingsModal()" title="Paramètres">⚙️ Paramètres</button>
+    <button class="icon-btn" id="cloud-btn" onclick="openSettingsModal()" title="Synchronisation">☁️</button>
     <input type="text" id="global-search-input" class="top-search-input" placeholder="🔍 Rechercher..." oninput="filterFilmsBySearch()">
   </div>
 
@@ -757,6 +761,13 @@
           <option value="sage">Sauge & Lin</option>
           <option value="lilac">Lilas & Crème</option>
         </select>
+      </div>
+
+      <div class="settings-group">
+        <label>☁️ Synchronisation (compte Google)</label>
+        <div id="cloud-status" style="font-size: 0.85rem; color: var(--muted-color); margin-bottom: 10px;">Non connectée : tes données restent sur cet appareil.</div>
+        <button class="add-btn" id="cloud-login-btn" onclick="cloudSignIn()" style="width: 100%;">Se connecter avec Google</button>
+        <button class="icon-btn" id="cloud-logout-btn" onclick="cloudSignOut()" style="display: none; width: 100%; background: var(--border-color); color: var(--text-color);">Se déconnecter</button>
       </div>
 
       <div class="settings-group">
@@ -924,6 +935,15 @@
     let pendingItems = JSON.parse(localStorage.getItem("cineroue_pending")) || [];
     let currentTheme = localStorage.getItem("cineroue_theme") || "default";
 
+    // --- Variables de synchronisation cloud ---
+    let cloudUser = null;
+    let cloudReady = false;
+    let cloudSaveTimer = null;
+    let cloudApplyingRemote = false;
+    let cloudLastUpdated = 0;
+    let cloudAuth = null;
+    let cloudDb = null;
+
     let pendingFilmIndex = null;
     let pendingOpusTarget = null;
     let pendingDisneyIndex = null;
@@ -938,6 +958,7 @@
       currentTheme = themeVal;
       localStorage.setItem("cineroue_theme", themeVal);
       document.getElementById("body-root").className = `theme-${themeVal}`;
+      scheduleCloudSave();
     }
 
     function sortGenres() {
@@ -958,6 +979,7 @@
       localStorage.setItem("cineroue_sagas", JSON.stringify(sagas));
       localStorage.setItem("cineroue_disney", JSON.stringify(disney));
       localStorage.setItem("cineroue_pending", JSON.stringify(pendingItems));
+      scheduleCloudSave();
     }
 
     function toggleDrawer() {
@@ -1246,15 +1268,27 @@ function exportData() {
     }
 
     function confirmResetData() {
-      if (confirm("Es-tu sûr de vouloir effacer toutes tes données et réinitialiser l'application ? Cette action est irréversible (pense à exporter avant).")) {
-        localStorage.removeItem("cineroue_genres");
-        localStorage.removeItem("cineroue_disney_genres");
-        localStorage.removeItem("cineroue_films");
-        localStorage.removeItem("cineroue_sagas");
-        localStorage.removeItem("cineroue_disney");
-        localStorage.removeItem("cineroue_pending");
-        localStorage.removeItem("cineroue_theme");
-        location.reload();
+      const msg = cloudUser
+        ? "Es-tu sûr de vouloir effacer toutes tes données, y compris celles synchronisées dans ton compte, et réinitialiser l'application ? Cette action est irréversible (pense à exporter avant)."
+        : "Es-tu sûr de vouloir effacer toutes tes données et réinitialiser l'application ? Cette action est irréversible (pense à exporter avant).";
+      if (confirm(msg)) {
+        (async () => {
+          try {
+            if (cloudUser && cloudDb) {
+              clearTimeout(cloudSaveTimer);
+              cloudReady = false;
+              await cloudDb.collection("users").doc(cloudUser.uid).delete();
+            }
+          } catch (e) { console.error("Suppression cloud impossible", e); }
+          localStorage.removeItem("cineroue_genres");
+          localStorage.removeItem("cineroue_disney_genres");
+          localStorage.removeItem("cineroue_films");
+          localStorage.removeItem("cineroue_sagas");
+          localStorage.removeItem("cineroue_disney");
+          localStorage.removeItem("cineroue_pending");
+          localStorage.removeItem("cineroue_theme");
+          location.reload();
+        })();
       }
     }
 
@@ -2136,6 +2170,176 @@ function exportData() {
       renderFilmList();
       closeGenreModal();
     }
+
+    // =====================================================
+    //  SYNCHRONISATION FIREBASE (connexion Google + Firestore)
+    // =====================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCiRPxTf3KC0LOtXG0LSj_ExNXwo0BbO-I",
+      authDomain: "cineroue.firebaseapp.com",
+      projectId: "cineroue",
+      storageBucket: "cineroue.firebasestorage.app",
+      messagingSenderId: "663848990051",
+      appId: "1:663848990051:web:bb5da55daa217d65970f56"
+    };
+
+    function updateCloudUI(state, message) {
+      const statusEl = document.getElementById("cloud-status");
+      const loginBtn = document.getElementById("cloud-login-btn");
+      const logoutBtn = document.getElementById("cloud-logout-btn");
+      const cloudBtn = document.getElementById("cloud-btn");
+      if (!statusEl) return;
+      statusEl.innerText = message;
+      const connected = state === "synced" || state === "syncing" || state === "error-connected";
+      loginBtn.style.display = connected ? "none" : "block";
+      logoutBtn.style.display = connected ? "block" : "none";
+      cloudBtn.innerText = state === "synced" ? "☁️✓" : (state === "syncing" ? "☁️…" : (state === "error-connected" ? "☁️⚠️" : "☁️"));
+    }
+
+    function buildCloudPayload() {
+      return JSON.stringify({ genres, disneyGenres, films, sagas, disney, pendingItems, theme: currentTheme });
+    }
+
+    function scheduleCloudSave() {
+      if (!cloudUser || !cloudReady || cloudApplyingRemote) return;
+      updateCloudUI("syncing", "Synchronisation en cours…");
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(pushToCloud, 1000);
+    }
+
+    async function pushToCloud() {
+      if (!cloudUser || !cloudReady || !cloudDb) return;
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = null;
+      try {
+        const now = Date.now();
+        await cloudDb.collection("users").doc(cloudUser.uid).set({
+          payload: buildCloudPayload(),
+          updatedAt: now
+        });
+        cloudLastUpdated = now;
+        updateCloudUI("synced", "Connectée : " + (cloudUser.email || "compte Google") + " ✓ données synchronisées");
+      } catch (e) {
+        console.error("Erreur de synchronisation", e);
+        updateCloudUI("error-connected", "Connectée, mais la synchronisation a échoué. Réessaie dans un instant.");
+      }
+    }
+
+    function applyRemoteData(remote) {
+      cloudApplyingRemote = true;
+      try {
+        if (remote.genres) genres = remote.genres;
+        if (remote.disneyGenres) disneyGenres = remote.disneyGenres;
+        if (remote.films) films = remote.films;
+        if (remote.sagas) sagas = remote.sagas;
+        if (remote.disney) disney = remote.disney;
+        if (remote.pendingItems) pendingItems = remote.pendingItems;
+        if (remote.theme) {
+          currentTheme = remote.theme;
+          localStorage.setItem("cineroue_theme", currentTheme);
+          document.getElementById("body-root").className = `theme-${currentTheme}`;
+          document.getElementById("theme-select").value = currentTheme;
+        }
+        saveData();
+        renderFilmList();
+        renderSagaList();
+        renderDisneyList();
+        renderPendingList();
+        renderTracker();
+        drawWheelFilms();
+        drawWheelSagas();
+        drawWheelDisney();
+      } finally {
+        cloudApplyingRemote = false;
+      }
+    }
+
+    async function loadFromCloud(isRefresh) {
+      const ref = cloudDb.collection("users").doc(cloudUser.uid);
+      const snap = await ref.get();
+      if (snap.exists && snap.data().payload) {
+        const doc = snap.data();
+        if (isRefresh && doc.updatedAt <= cloudLastUpdated) return;
+        if (!isRefresh) {
+          // Sécurité : on garde une copie des données locales avant de les remplacer
+          try { localStorage.setItem("cineroue_backup_avant_sync", buildCloudPayload()); } catch (e) {}
+        }
+        applyRemoteData(JSON.parse(doc.payload));
+        cloudLastUpdated = doc.updatedAt || Date.now();
+        cloudReady = true;
+        updateCloudUI("synced", "Connectée : " + (cloudUser.email || "compte Google") + " ✓ données synchronisées");
+      } else {
+        // Premier branchement : on envoie les données de cet appareil vers le cloud
+        cloudReady = true;
+        await pushToCloud();
+      }
+    }
+
+    function cloudSignIn() {
+      if (!cloudAuth) { alert("La synchronisation n'est pas disponible (vérifie ta connexion internet)."); return; }
+      const provider = new firebase.auth.GoogleAuthProvider();
+      cloudAuth.signInWithPopup(provider).catch((err) => {
+        if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+          cloudAuth.signInWithRedirect(provider);
+        } else if (err && err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
+          console.error(err);
+          alert("Connexion impossible : " + (err.code || err.message));
+        }
+      });
+    }
+
+    function cloudSignOut() {
+      if (!cloudAuth) return;
+      if (cloudSaveTimer) pushToCloud();
+      cloudAuth.signOut();
+    }
+
+    function initCloud() {
+      if (typeof firebase === "undefined") {
+        updateCloudUI("off", "Synchronisation indisponible (hors ligne ?). Tes données restent sur cet appareil.");
+        return;
+      }
+      try {
+        firebase.initializeApp(firebaseConfig);
+        cloudAuth = firebase.auth();
+        cloudDb = firebase.firestore();
+      } catch (e) {
+        console.error(e);
+        updateCloudUI("off", "Synchronisation indisponible. Tes données restent sur cet appareil.");
+        return;
+      }
+
+      cloudAuth.onAuthStateChanged(async (user) => {
+        if (user) {
+          cloudUser = user;
+          cloudReady = false;
+          updateCloudUI("syncing", "Connexion en cours…");
+          try {
+            await loadFromCloud(false);
+          } catch (e) {
+            console.error("Chargement cloud impossible", e);
+            updateCloudUI("error-connected", "Connectée, mais impossible de charger les données (règles Firestore ?).");
+          }
+        } else {
+          cloudUser = null;
+          cloudReady = false;
+          cloudLastUpdated = 0;
+          updateCloudUI("off", "Non connectée : tes données restent sur cet appareil.");
+        }
+      });
+
+      // Quand on revient sur l'onglet/l'appli : on enregistre ou on récupère les dernières données
+      document.addEventListener("visibilitychange", async () => {
+        if (!cloudUser || !cloudReady) return;
+        if (document.visibilityState === "hidden") {
+          if (cloudSaveTimer) pushToCloud();
+        } else if (!cloudSaveTimer) {
+          try { await loadFromCloud(true); } catch (e) { console.error(e); }
+        }
+      });
+    }
+
+    initCloud();
 
     renderFilmList();
     renderSagaList();
