@@ -603,8 +603,7 @@
 <body id="body-root" class="theme-default">
 
   <div class="top-left-controls">
-    <button class="icon-btn" onclick="openSettingsModal()" title="Paramètres">⚙️ Paramètres</button>
-    <button class="icon-btn" id="cloud-btn" onclick="openSettingsModal()" title="Synchronisation">☁️</button>
+    <button class="icon-btn" id="settings-btn" onclick="openSettingsModal()" title="Paramètres" style="position: relative;">⚙️<span id="cloud-dot" style="display: none; position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%;"></span></button>
     <input type="text" id="global-search-input" class="top-search-input" placeholder="🔍 Rechercher..." oninput="filterFilmsBySearch()">
   </div>
 
@@ -641,7 +640,7 @@
         <div class="arrow"></div>
         <canvas id="wheel-films" width="300" height="300"></canvas>
       </div>
-      <button class="spin-btn" id="spin-btn-films" onclick="spinWheelFilms()">Lancer la roue !</button>
+      <button class="spin-btn" id="spin-btn-films" onclick="spinWheelFilms()">Tirer un film !</button>
     </div>
   </div>
 
@@ -2187,13 +2186,16 @@ function exportData() {
       const statusEl = document.getElementById("cloud-status");
       const loginBtn = document.getElementById("cloud-login-btn");
       const logoutBtn = document.getElementById("cloud-logout-btn");
-      const cloudBtn = document.getElementById("cloud-btn");
+      const cloudDot = document.getElementById("cloud-dot");
       if (!statusEl) return;
       statusEl.innerText = message;
       const connected = state === "synced" || state === "syncing" || state === "error-connected";
       loginBtn.style.display = connected ? "none" : "block";
       logoutBtn.style.display = connected ? "block" : "none";
-      cloudBtn.innerText = state === "synced" ? "☁️✓" : (state === "syncing" ? "☁️…" : (state === "error-connected" ? "☁️⚠️" : "☁️"));
+      if (state === "synced") { cloudDot.style.display = "block"; cloudDot.style.background = "#2cb67d"; }
+      else if (state === "syncing") { cloudDot.style.display = "block"; cloudDot.style.background = "#ffb300"; }
+      else if (state === "error-connected") { cloudDot.style.display = "block"; cloudDot.style.background = "#e53170"; }
+      else { cloudDot.style.display = "none"; }
     }
 
     function buildCloudPayload() {
